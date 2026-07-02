@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Director's Console — NMG Forge 3 Prep Kit</title>
+<meta name="description" content="A sprint-prep console for NMG Technologies' Forge 3: tool cheat sheets, a prompt bank, a storyboard planner, and a 6-hour production timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================================================================
+   TOKENS
+=================================================================== */
+:root{
+  --bg:        #14120D;
+  --surface:   #1F1C15;
+  --surface-2: #262218;
+  --paper:     #F3EEE2;
+  --amber:     #E3A23A;
+  --safety:    #B23B2E;
+  --stone:     #8B8271;
+  --line:      #3A352A;
+
+  --display: "Big Shoulders Display", sans-serif;
+  --body:    "Work Sans", sans-serif;
+  --mono:    "IBM Plex Mono", monospace;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html{ scroll-behavior:smooth; }
+
+body{
+  background:var(--bg);
+  color:var(--paper);
+  font-family:var(--body);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{ color:inherit; }
+
+h1,h2,h3{ font-family:var(--display); text-transform:uppercase; letter-spacing:0.01em; line-height:1.02; }
+
+.grain{
+  position:fixed; inset:0; pointer-events:none; z-index:50; opacity:0.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+
+/* ===================================================================
+   HERO
+=================================================================== */
+.hero{
+  min-height:100svh;
+  display:flex; flex-direction:column; justify-content:center;
+  padding:6vw 6vw 3vw;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 20% -10%, rgba(227,162,58,0.10), transparent 55%),
+    var(--bg);
+  border-bottom:1px solid var(--line);
+}
+
+.hero__frame{
+  display:grid;
+  grid-template-columns:340px 1fr;
+  gap:5vw;
+  align-items:center;
+  max-width:1280px;
+  margin:0 auto;
+  width:100%;
+}
+
+/* --- slate --- */
+.slate{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:22px;
+  box-shadow:0 30px 60px -25px rgba(0,0,0,0.6);
+  position:relative;
+}
+.slate::before{
+  content:"";
+  position:absolute; top:-14px; left:16px; right:16px; height:14px;
+  background:repeating-linear-gradient(115deg, var(--paper) 0 22px, #16140F 22px 44px);
+  border-radius:3px 3px 0 0;
+  transform-origin:left bottom;
+  transition:transform .35s cubic-bezier(.3,1.6,.4,1);
+}
+.slate.clapped::before{ transform:rotate(-16deg) translateY(-2px); }
+
+.slate__top{
+  display:flex; justify-content:space-between;
+  font-family:var(--mono); font-size:11px; letter-spacing:0.12em;
+  color:var(--stone); margin-bottom:16px; padding-bottom:12px;
+  border-bottom:1px solid var(--line);
+}
+.slate__row{ display:flex; gap:18px; margin-bottom:12px; flex-wrap:wrap; }
+.slate__field{ display:flex; flex-direction:column; gap:2px; }
+.slate__label{ font-family:var(--mono); font-size:9px; letter-spacing:0.14em; color:var(--stone); }
+.slate__value{ font-family:var(--display); font-size:18px; text-transform:uppercase; color:var(--paper); }
+
+.slate__clap{
+  width:100%; margin-top:14px; padding:12px;
+  background:var(--amber); color:#191509; border:none; border-radius:4px;
+  font-family:var(--mono); font-weight:600; letter-spacing:0.14em; font-size:12px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .15s ease, background .15s ease;
+}
+.slate__clap:hover{ background:#f0b25a; }
+.slate__clap:active{ transform:scale(0.97); }
+
+/* --- copy --- */
+.eyebrow{
+  font-family:var(--mono); font-size:12px; letter-spacing:0.16em;
+  color:var(--amber); text-transform:uppercase; margin-bottom:18px;
+}
+.hero h1{
+  font-size:clamp(2.6rem, 6vw, 4.6rem);
+  color:var(--paper);
+  margin-bottom:22px;
+}
+.hero__sub{
+  max-width:46ch; color:var(--stone); font-size:1.05rem; margin-bottom:32px;
+}
+
+.countdown{
+  background:var(--surface); border:1px solid var(--line); border-radius:8px;
+  padding:18px 20px; margin-bottom:18px; max-width:460px;
+}
+.countdown__label{
+  font-family:var(--mono); font-size:10px; letter-spacing:0.1em; color:var(--stone);
+  margin-bottom:10px;
+}
+.countdown__digits{ display:flex; gap:22px; }
+.countdown__unit{ display:flex; flex-direction:column; align-items:flex-start; }
+.countdown__unit span{
+  font-family:var(--mono); font-size:2rem; font-weight:600; color:var(--amber);
+  font-variant-numeric:tabular-nums;
+}
+.countdown__unit label{ font-size:9px; letter-spacing:0.14em; color:var(--stone); }
+
+.hero__alert{
+  display:flex; align-items:center; gap:10px;
+  font-family:var(--mono); font-size:12.5px; color:var(--paper);
+  background:rgba(178,59,46,0.15); border:1px solid rgba(178,59,46,0.5);
+  padding:10px 14px; border-radius:6px; max-width:460px;
+}
+.hero__alert .dot{
+  width:8px; height:8px; border-radius:50%; background:var(--safety); flex:none;
+  animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+.scrollcue{
+  display:block; text-align:center; margin-top:5vw;
+  font-family:var(--mono); font-size:11px; letter-spacing:0.14em;
+  color:var(--stone); text-decoration:none;
+}
+
+@media (max-width:820px){
+  .hero__frame{ grid-template-columns:1fr; }
+  .slate{ max-width:340px; }
+}
+
+/* ===================================================================
+   SECTIONS (shared)
+=================================================================== */
+.section{
+  padding:8vw 6vw;
+  max-width:1280px; margin:0 auto;
+}
+.section--dark{
+  background:var(--surface);
+  max-width:none;
+  padding-left:6vw; padding-right:6vw;
+}
+.section--dark > *{ max-width:1280px; margin-left:auto; margin-right:auto; }
+
+.section__eyebrow{
+  font-family:var(--mono); font-size:12px; letter-spacing:0.16em; color:var(--amber);
+  margin-bottom:14px;
+}
+.section h2{
+  font-size:clamp(1.8rem, 4vw, 2.8rem); margin-bottom:16px; color:var(--paper);
+}
+.section__lede{
+  max-width:62ch; color:var(--stone); font-size:1.02rem; margin-bottom:40px;
+}
+
+/* ===================================================================
+   SHOTLIST (briefing)
+=================================================================== */
+.shotlist{ list-style:none; display:flex; flex-direction:column; }
+.shotlist li{
+  display:grid; grid-template-columns:110px 1fr; gap:24px;
+  padding:22px 0; border-top:1px solid var(--line);
+}
+.shotlist li:last-child{ border-bottom:1px solid var(--line); }
+.shotlist__tc{
+  font-family:var(--mono); font-size:13px; color:var(--amber); letter-spacing:0.08em; padding-top:3px;
+}
+.shotlist h3{ font-size:1.25rem; margin-bottom:6px; color:var(--paper); }
+.shotlist p{ color:var(--stone); max-width:60ch; }
+
+@media (max-width:600px){
+  .shotlist li{ grid-template-columns:1fr; gap:6px; }
+}
+
+/* ===================================================================
+   TOOL CARDS
+=================================================================== */
+.cardgrid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1px;
+  background:var(--line); border:1px solid var(--line);
+}
+.toolcard{
+  background:var(--bg); padding:26px 24px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.toolcard__tag{
+  align-self:flex-start; font-family:var(--mono); font-size:10px; letter-spacing:0.1em;
+  color:#191509; background:var(--amber); padding:3px 8px; border-radius:3px;
+}
+.toolcard h3{ font-size:1.3rem; color:var(--paper); }
+.toolcard__role{ color:var(--amber); font-family:var(--mono); font-size:11.5px; letter-spacing:0.04em; }
+.toolcard p{ color:var(--stone); font-size:0.94rem; }
+.toolcard ul{ margin-top:4px; padding-left:18px; color:var(--stone); font-size:0.9rem; display:flex; flex-direction:column; gap:4px; }
+
+/* ===================================================================
+   PROMPT BANK
+=================================================================== */
+.promptbank{ display:flex; flex-direction:column; gap:28px; }
+.promptbank__group h3{
+  font-size:1rem; color:var(--amber); font-family:var(--mono); letter-spacing:0.08em;
+  text-transform:uppercase; margin-bottom:12px;
+}
+.promptbank__row{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:10px; }
+.promptcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:6px;
+  padding:14px 16px; font-family:var(--mono); font-size:12.5px; color:var(--paper);
+  cursor:pointer; position:relative; transition:border-color .15s ease, background .15s ease;
+  line-height:1.5;
+}
+.promptcard:hover{ border-color:var(--amber); background:var(--surface-2); }
+.promptcard::after{
+  content:"copy"; position:absolute; top:10px; right:12px;
+  font-size:9px; letter-spacing:0.1em; color:var(--stone);
+}
+.promptcard.copied::after{ content:"copied ✓"; color:var(--amber); }
+
+/* ===================================================================
+   STORYBOARD
+=================================================================== */
+.shotform{
+  display:grid; grid-template-columns:2fr 1.2fr 0.8fr auto; gap:10px; margin-bottom:32px;
+}
+.shotform input{
+  background:var(--bg); border:1px solid var(--line); color:var(--paper);
+  padding:12px 14px; border-radius:5px; font-family:var(--body); font-size:0.92rem;
+}
+.shotform input::placeholder{ color:var(--stone); }
+.shotform button{
+  background:var(--amber); color:#191509; border:none; border-radius:5px;
+  font-family:var(--mono); font-weight:600; letter-spacing:0.06em; font-size:12px;
+  padding:0 20px; cursor:pointer;
+}
+.shotform button:hover{ background:#f0b25a; }
+
+.reel{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:14px; }
+.reelcard{
+  background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:16px;
+  position:relative;
+}
+.reelcard__num{ font-family:var(--mono); color:var(--amber); font-size:11px; letter-spacing:0.1em; }
+.reelcard p{ margin:8px 0 4px; color:var(--paper); font-size:0.95rem; }
+.reelcard__meta{ font-family:var(--mono); font-size:11px; color:var(--stone); }
+.reelcard__del{
+  position:absolute; top:10px; right:10px; background:none; border:none; color:var(--stone);
+  cursor:pointer; font-size:14px; line-height:1;
+}
+.reelcard__del:hover{ color:var(--safety); }
+
+.reel__empty{ color:var(--stone); font-family:var(--mono); font-size:12.5px; padding:18px 0; }
+
+.clearBtn{
+  margin-top:24px; background:none; border:1px solid var(--line); color:var(--stone);
+  font-family:var(--mono); font-size:11px; letter-spacing:0.08em; padding:9px 16px;
+  border-radius:5px; cursor:pointer;
+}
+.clearBtn:hover{ border-color:var(--safety); color:var(--safety); }
+
+@media (max-width:760px){ .shotform{ grid-template-columns:1fr; } }
+
+/* ===================================================================
+   TIMELINE LADDER
+=================================================================== */
+.ladder{ display:flex; flex-direction:column; }
+.rung{
+  display:grid; grid-template-columns:100px 200px 1fr; gap:20px;
+  padding:16px 0; border-top:1px solid var(--line); align-items:baseline;
+}
+.rung:last-child{ border-bottom:1px solid var(--line); }
+.rung__tc{ font-family:var(--mono); color:var(--amber); font-size:13px; }
+.rung__phase{ font-family:var(--display); text-transform:uppercase; font-size:1.05rem; color:var(--paper); }
+.rung__desc{ color:var(--stone); font-size:0.92rem; }
+
+@media (max-width:640px){
+  .rung{ grid-template-columns:1fr; gap:4px; }
+}
+
+/* ===================================================================
+   CHECKLIST
+=================================================================== */
+.checklist{ display:flex; flex-direction:column; max-width:640px; }
+.check-item{
+  display:flex; align-items:flex-start; gap:14px; padding:14px 0; border-top:1px solid var(--line);
+  cursor:pointer;
+}
+.check-item:last-child{ border-bottom:1px solid var(--line); }
+.check-item input{ margin-top:4px; accent-color:var(--amber); width:16px; height:16px; flex:none; }
+.check-item span{ color:var(--paper); font-size:0.98rem; }
+.check-item.done span{ color:var(--stone); text-decoration:line-through; }
+
+/* ===================================================================
+   FOOTER
+=================================================================== */
+.footer{ padding:6vw; border-top:1px solid var(--line); }
+.footer__grid{
+  display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:40px;
+  max-width:1280px; margin:0 auto 30px;
+}
+.footer__mark{ font-family:var(--display); font-size:1.6rem; color:var(--amber); margin-bottom:10px; }
+.footer__note{ color:var(--stone); font-size:0.92rem; max-width:40ch; }
+.footer__h{ display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.12em; color:var(--stone); margin-bottom:10px; }
+.footer__links a, .footer__links p{ display:block; color:var(--paper); font-size:0.9rem; margin-bottom:8px; text-decoration:none; }
+.footer__links a:hover{ color:var(--amber); }
+.footer__fine{
+  max-width:1280px; margin:0 auto; color:var(--stone); font-size:0.78rem; font-family:var(--mono);
+  border-top:1px solid var(--line); padding-top:20px;
+}
+
+@media (max-width:760px){ .footer__grid{ grid-template-columns:1fr; } }
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  .hero__alert .dot{ animation:none; }
+  .slate::before{ transition:none; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero__frame">
+    <div class="slate" id="slate">
+      <div class="slate__top">
+        <span>PRODUCTION</span><span>NMG FORGE 3</span>
+      </div>
+      <div class="slate__row">
+        <div class="slate__field"><span class="slate__label">DIRECTOR</span><span class="slate__value" id="directorName">YOUR NAME</span></div>
+        <div class="slate__field"><span class="slate__label">ROLE</span><span class="slate__value">AI Creative Director</span></div>
+      </div>
+      <div class="slate__row">
+        <div class="slate__field"><span class="slate__label">SCENE</span><span class="slate__value">FINAL ROUND</span></div>
+        <div class="slate__field"><span class="slate__label">TAKE</span><span class="slate__value">01</span></div>
+        <div class="slate__field"><span class="slate__label">DATE</span><span class="slate__value">11 JUL 2026</span></div>
+      </div>
+      <button class="slate__clap" id="clapBtn" aria-label="Mark scene">
+        <span class="slate__clap-bar"></span>
+        MARK
+      </button>
+    </div>
+
+    <div class="hero__copy">
+      <p class="eyebrow">// Sprint Prep Console</p>
+      <h1>Six hours.<br>One brief.<br>No re-shoots.</h1>
+      <p class="hero__sub">A working console for NMG Technologies' Forge 3 — where you direct Higgsfield, Google Flow/Veo, Figma, Adobe and Meta's AI stack toward one finished, ship-ready piece.</p>
+
+      <div class="countdown" id="countdown" aria-live="polite">
+        <div class="countdown__label">TIME TO CAMERAS ROLLING — 11 JUL, 09:00 IST</div>
+        <div class="countdown__digits">
+          <div class="countdown__unit"><span id="cd-d">--</span><label>DAYS</label></div>
+          <div class="countdown__unit"><span id="cd-h">--</span><label>HRS</label></div>
+          <div class="countdown__unit"><span id="cd-m">--</span><label>MIN</label></div>
+          <div class="countdown__unit"><span id="cd-s">--</span><label>SEC</label></div>
+        </div>
+      </div>
+
+      <div class="hero__alert" id="regAlert">
+        <span class="dot"></span> Registration closes 2 July 2026 — confirm your slot before scrolling any further.
+      </div>
+    </div>
+  </div>
+  <a class="scrollcue" href="#briefing">Roll camera ↓</a>
+</header>
+
+<!-- ============ BRIEFING ============ -->
+<section class="section" id="briefing">
+  <p class="section__eyebrow">01 — Briefing</p>
+  <h2>What's actually being judged</h2>
+  <p class="section__lede">Forge 3 isn't a hackathon — it's a directing exercise. You're not graded on which tool you know, but on what you make it say. Five criteria, straight from the brief:</p>
+
+  <ul class="shotlist">
+    <li><span class="shotlist__tc">CRT-01</span><div><h3>Creative Direction</h3><p>A point of view that survives the whole six hours — not a mood board of unrelated ideas.</p></div></li>
+    <li><span class="shotlist__tc">CRT-02</span><div><h3>Tool Mastery</h3><p>Using each tool for what it's actually good at, not defaulting to one for everything.</p></div></li>
+    <li><span class="shotlist__tc">CRT-03</span><div><h3>Execution Quality</h3><p>Clean cuts, consistent grade, no visible seams between generations.</p></div></li>
+    <li><span class="shotlist__tc">CRT-04</span><div><h3>Storytelling &amp; Concept</h3><p>A beginning, a turn, an end — even in a 15-second piece.</p></div></li>
+    <li><span class="shotlist__tc">CRT-05</span><div><h3>Ability to Ship</h3><p>A finished, exportable piece at the buzzer. Unfinished ambition scores worse than a small, complete idea.</p></div></li>
+  </ul>
+</section>
+
+<!-- ============ STACK ============ -->
+<section class="section section--dark" id="stack">
+  <p class="section__eyebrow">02 — The Stack</p>
+  <h2>Know each tool's lane before you're on the clock</h2>
+  <p class="section__lede">Five minutes reading this now saves twenty on the day. Route the work to whichever tool actually owns that job.</p>
+
+  <div class="cardgrid" id="toolCards"></div>
+</section>
+
+<!-- ============ PROMPT BANK ============ -->
+<section class="section" id="prompts">
+  <p class="section__eyebrow">03 — Prompt Bank</p>
+  <h2>Starter language, not final copy</h2>
+  <p class="section__lede">Prompts that give AI video/image tools something specific to grab onto. Tap any card to copy it, then rewrite it in your own voice — judges can spot a template.</p>
+
+  <div class="promptbank" id="promptBank"></div>
+</section>
+
+<!-- ============ STORYBOARD ============ -->
+<section class="section section--dark" id="storyboard">
+  <p class="section__eyebrow">04 — Storyboard Planner</p>
+  <h2>Plan the shots before you touch a tool</h2>
+  <p class="section__lede">Add every shot you intend to generate. Saved to this browser, so it's still here when you reopen the console. Print or screenshot it before the sprint.</p>
+
+  <form class="shotform" id="shotForm">
+    <input type="text" id="shotDesc" placeholder="Shot description — e.g. 'product spins on plinth, top light'" required>
+    <input type="text" id="shotTool" placeholder="Tool — e.g. Higgsfield Cinema Studio" required>
+    <input type="text" id="shotDur" placeholder="Duration — e.g. 4s" required>
+    <button type="submit">Add shot</button>
+  </form>
+
+  <div class="reel" id="reel"></div>
+  <p class="reel__empty" id="reelEmpty">No shots planned yet. Add your first one above.</p>
+  <button class="clearBtn" id="clearShots">Clear all shots</button>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section class="section" id="timeline">
+  <p class="section__eyebrow">05 — Sprint Timeline</p>
+  <h2>09:00 → 20:00, mapped</h2>
+  <p class="section__lede">A suggested split for an 11-hour window with breaks. Adjust once you see the real brief — but decide your ratios <em>before</em> the clock starts, not at hour four.</p>
+
+  <div class="ladder" id="ladder"></div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="section section--dark" id="checklist">
+  <p class="section__eyebrow">06 — Pre-Sprint Checklist</p>
+  <h2>Before 11 July</h2>
+  <div class="checklist" id="checklist-items"></div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="footer__grid">
+    <div>
+      <p class="footer__mark">FORGE 3</p>
+      <p class="footer__note">Built as a prep piece for NMG Technologies' Forge 3 — a demonstration of tool fluency and creative-ops thinking before the sprint even starts.</p>
+    </div>
+    <div class="footer__links">
+      <span class="footer__h">Official links</span>
+      <a href="https://labs.nmgdigital.com" target="_blank" rel="noopener">labs.nmgdigital.com</a>
+      <a href="https://labs.nmgdigital.com/forge-3.html" target="_blank" rel="noopener">Forge 3 registration</a>
+      <a href="https://instagram.com/nmg_labs" target="_blank" rel="noopener">Instagram — @nmg_labs</a>
+      <a href="https://linkedin.com/company/nmglabs" target="_blank" rel="noopener">LinkedIn — NMG Labs</a>
+      <a href="https://youtube.com/@NMGLabs" target="_blank" rel="noopener">YouTube — @NMGLabs</a>
+    </div>
+    <div class="footer__links">
+      <span class="footer__h">Interview logistics</span>
+      <p>Mode: Virtual</p>
+      <p>Office of record: Golf Course Road, Gurugram</p>
+      <p>Joining: Immediate</p>
+      <p>Carry: 2 CVs, photos, formals, 4 blank A4 sheets</p>
+    </div>
+  </div>
+  <p class="footer__fine">Unofficial prep tool. Not affiliated with NMG Technologies or Galgotias University — cross-check dates and logistics against the official notice before you rely on them.</p>
+</footer>
+
+<script>
+/* ===================================================================
+   DATA
+=================================================================== */
+const TOOLS = [
+  {
+    tag: "VIDEO / CAMERA",
+    name: "Higgsfield",
+    role: "Camera-directed video generation",
+    desc: "Best when the shot itself needs to look directed — real dolly, truck, pan and tilt moves, not just \u201Ccamera slowly moves.\u201D",
+    tips: [
+      "Use the AI Director to break one concept into a shot list instead of generating single clips blind.",
+      "Lock a face or product with a saved character reference so it stays consistent across every shot.",
+      "For ad-style concepts, start from a product link to get a formatted first draft fast, then hand-polish it."
+    ]
+  },
+  {
+    tag: "VIDEO / NARRATIVE",
+    name: "Google Flow (Veo)",
+    role: "Dialogue, atmosphere & native audio",
+    desc: "Best for shots that need sound baked in — ambience, dialogue, or a longer continuous take.",
+    tips: [
+      "Lock a character or object as a reusable asset so it doesn't drift between shots.",
+      "Chain short segments into one continuous sequence instead of generating one long unstable clip.",
+      "Refine in plain language \u2014 \u201Cshift to golden hour,\u201D \u201Ccut it faster\u201D \u2014 instead of re-writing the whole prompt."
+    ]
+  },
+  {
+    tag: "DESIGN / SYSTEM",
+    name: "Figma",
+    role: "Brand system & storyboard",
+    desc: "The tool that keeps five different AI outputs looking like one piece of work.",
+    tips: [
+      "Build a one-page brand board \u2014 type, palette, grid \u2014 before generating a single frame.",
+      "Storyboard every shot here first; it's faster to move boxes than to re-render video.",
+      "Design the final frame \u2014 captions, lockup, safe zones \u2014 as a template your footage drops into."
+    ]
+  },
+  {
+    tag: "FINISHING",
+    name: "Adobe (Firefly / Premiere)",
+    role: "Stills, generative fill & final polish",
+    desc: "Where five AI-generated clips become one graded, paced, finished piece.",
+    tips: [
+      "Use Firefly for quick stills, touch-ups and generative fill instead of full video generation.",
+      "Cut everything together in Premiere \u2014 pacing and a single color grade are what AI tools still do worst.",
+      "Treat this as your last 90 minutes, not your first \u2014 don't start polishing before the story is locked."
+    ]
+  },
+  {
+    tag: "PLATFORM",
+    name: "Meta AI tools",
+    role: "Platform-native formats",
+    desc: "Optimizing for where the piece actually lives, not just how it was made.",
+    tips: [
+      "Design for the destination frame first \u2014 9:16, safe zones, a hook in the first three seconds.",
+      "Burn in captions \u2014 most feed viewing happens with the sound off.",
+      "Treat Meta's AI drafting tools as a fast first pass, then finish the grade elsewhere."
+    ]
+  }
+];
+
+const PROMPT_BANK = [
+  {
+    group: "Camera & Movement",
+    prompts: [
+      "Slow dolly-in on [subject], eye-level, shallow depth of field, background soft and out of focus.",
+      "Static wide shot, [subject] enters frame from the left at a natural walking pace, subtle handheld shake.",
+      "Parallax push through [environment], foreground passes faster than background, strong sense of depth."
+    ]
+  },
+  {
+    group: "Lighting & Mood",
+    prompts: [
+      "Single warm tungsten practical light, 3200K, deep shadow falloff, quiet and still.",
+      "Overcast daylight through a window, soft diffused shadow, muted desaturated palette.",
+      "Golden hour backlight, gentle lens flare, warm rim light along the subject's edges."
+    ]
+  },
+  {
+    group: "Style & Look",
+    prompts: [
+      "16mm film grain, slight highlight halation, imperfect color, handheld camera.",
+      "Clean product-studio lighting, seamless white background, sharp focus, commercial polish.",
+      "Muted editorial palette, high-contrast black and white, fashion-story pacing."
+    ]
+  },
+  {
+    group: "Transitions & Structure",
+    prompts: [
+      "Match cut from [object A] to [object B] via shared shape and matching motion direction.",
+      "Hard cut on the action, no crossfade, cut precisely on the beat of the movement.",
+      "Hold the final two seconds \u2014 let the frame breathe before the piece ends."
+    ]
+  }
+];
+
+const TIMELINE = [
+  ["09:00", "Check-in & Brief Drop", "Arrive, verify every tool logs in, then read the live brief in full before opening anything."],
+  ["09:30", "Concept Lock", "Pick one idea and write a one-line thesis for it. Do not start generating yet."],
+  ["10:15", "Storyboard", "Rough every shot on paper or in Figma before you touch an AI tool."],
+  ["11:00", "Generation Block 1", "First-pass generations across the shot list. Expect to discard roughly half."],
+  ["13:00", "Break", "Step back and assess honestly \u2014 what's actually usable so far?"],
+  ["13:30", "Generation Block 2", "Fill gaps, fix continuity, lock character and asset consistency."],
+  ["15:30", "Assembly & Edit", "Cut, grade and sequence everything in one editor."],
+  ["17:30", "Polish Pass", "Captions, sound, and a safe-zone crop for the target platform."],
+  ["19:00", "Export & Submit Prep", "Render final files and back them up twice."],
+  ["19:45", "Final Review", "Watch it once, start to finish, before you ship it."],
+  ["20:00", "Wrap", "Cameras off."]
+];
+
+const CHECKLIST = [
+  "Register for Forge 3 before 2 July 2026.",
+  "Skim NMG Labs' site, Instagram and YouTube for the visual tone they tend to reward.",
+  "Confirm working logins and credits on Higgsfield, Google Flow, Figma, Adobe, and any Meta AI tools you plan to use.",
+  "Draft two or three backup concepts so you're not blank when the real brief drops.",
+  "Build a small personal asset kit: a reference face or product image, a color palette, two or three tone references.",
+  "Run one full dry pipeline \u2014 generate, edit, export \u2014 so it isn't new to you on the day.",
+  "Print or screenshot your storyboard and timeline from this console.",
+  "Pack interview basics: two CVs, passport photos, formals, and four blank A4 sheets."
+];
+
+/* ===================================================================
+   RENDER: TOOL CARDS
+=================================================================== */
+const toolCardsEl = document.getElementById("toolCards");
+TOOLS.forEach(t => {
+  const card = document.createElement("article");
+  card.className = "toolcard";
+  card.innerHTML = `
+    <span class="toolcard__tag">${t.tag}</span>
+    <h3>${t.name}</h3>
+    <p class="toolcard__role">${t.role}</p>
+    <p>${t.desc}</p>
+    <ul>${t.tips.map(tip => `<li>${tip}</li>`).join("")}</ul>
+  `;
+  toolCardsEl.appendChild(card);
+});
+
+/* ===================================================================
+   RENDER: PROMPT BANK
+=================================================================== */
+const promptBankEl = document.getElementById("promptBank");
+PROMPT_BANK.forEach(group => {
+  const wrap = document.createElement("div");
+  wrap.className = "promptbank__group";
+  const row = document.createElement("div");
+  row.className = "promptbank__row";
+  group.prompts.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "promptcard";
+    card.textContent = p;
+    card.addEventListener("click", () => {
+      navigator.clipboard?.writeText(p).catch(() => {});
+      card.classList.add("copied");
+      setTimeout(() => card.classList.remove("copied"), 1400);
+    });
+    row.appendChild(card);
+  });
+  wrap.innerHTML = `<h3>${group.group}</h3>`;
+  wrap.appendChild(row);
+  promptBankEl.appendChild(wrap);
+});
+
+/* ===================================================================
+   RENDER: TIMELINE LADDER
+=================================================================== */
+const ladderEl = document.getElementById("ladder");
+TIMELINE.forEach(([tc, phase, desc]) => {
+  const rung = document.createElement("div");
+  rung.className = "rung";
+  rung.innerHTML = `
+    <span class="rung__tc">${tc}</span>
+    <span class="rung__phase">${phase}</span>
+    <span class="rung__desc">${desc}</span>
+  `;
+  ladderEl.appendChild(rung);
+});
+
+/* ===================================================================
+   RENDER + PERSIST: CHECKLIST
+=================================================================== */
+const checklistEl = document.getElementById("checklist-items");
+const CHECK_KEY = "forge3_checklist_v1";
+let checkState = {};
+try { checkState = JSON.parse(localStorage.getItem(CHECK_KEY)) || {}; } catch (e) { checkState = {}; }
+
+CHECKLIST.forEach((text, i) => {
+  const row = document.createElement("label");
+  row.className = "check-item" + (checkState[i] ? " done" : "");
+  row.innerHTML = `<input type="checkbox" ${checkState[i] ? "checked" : ""}><span>${text}</span>`;
+  row.querySelector("input").addEventListener("change", (e) => {
+    checkState[i] = e.target.checked;
+    row.classList.toggle("done", e.target.checked);
+    localStorage.setItem(CHECK_KEY, JSON.stringify(checkState));
+  });
+  checklistEl.appendChild(row);
+});
+
+/* ===================================================================
+   STORYBOARD (localStorage-backed)
+=================================================================== */
+const SHOTS_KEY = "forge3_shots_v1";
+const reelEl = document.getElementById("reel");
+const reelEmptyEl = document.getElementById("reelEmpty");
+let shots = [];
+try { shots = JSON.parse(localStorage.getItem(SHOTS_KEY)) || []; } catch (e) { shots = []; }
+
+function saveShots() {
+  localStorage.setItem(SHOTS_KEY, JSON.stringify(shots));
+}
+
+function renderShots() {
+  reelEl.innerHTML = "";
+  reelEmptyEl.style.display = shots.length ? "none" : "block";
+  shots.forEach((s, i) => {
+    const card = document.createElement("div");
+    card.className = "reelcard";
+    card.innerHTML = `
+      <button class="reelcard__del" aria-label="Remove shot ${i + 1}">\u2715</button>
+      <span class="reelcard__num">SHOT ${String(i + 1).padStart(2, "0")}</span>
+      <p>${s.desc}</p>
+      <span class="reelcard__meta">${s.tool} \u00B7 ${s.dur}</span>
+    `;
+    card.querySelector(".reelcard__del").addEventListener("click", () => {
+      shots.splice(i, 1);
+      saveShots();
+      renderShots();
+    });
+    reelEl.appendChild(card);
+  });
+}
+renderShots();
+
+document.getElementById("shotForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const desc = document.getElementById("shotDesc").value.trim();
+  const tool = document.getElementById("shotTool").value.trim();
+  const dur = document.getElementById("shotDur").value.trim();
+  if (!desc || !tool || !dur) return;
+  shots.push({ desc, tool, dur });
+  saveShots();
+  renderShots();
+  e.target.reset();
+  document.getElementById("shotDesc").focus();
+});
+
+document.getElementById("clearShots").addEventListener("click", () => {
+  if (shots.length && confirm("Clear every planned shot?")) {
+    shots = [];
+    saveShots();
+    renderShots();
+  }
+});
+
+/* ===================================================================
+   DIRECTOR NAME (persisted, editable via prompt on click)
+=================================================================== */
+const NAME_KEY = "forge3_director_name";
+const nameEl = document.getElementById("directorName");
+const savedName = localStorage.getItem(NAME_KEY);
+if (savedName) nameEl.textContent = savedName;
+nameEl.style.cursor = "pointer";
+nameEl.title = "Click to set your name";
+nameEl.addEventListener("click", () => {
+  const val = prompt("Your name, for the slate:", nameEl.textContent === "YOUR NAME" ? "" : nameEl.textContent);
+  if (val && val.trim()) {
+    nameEl.textContent = val.trim().toUpperCase();
+    localStorage.setItem(NAME_KEY, nameEl.textContent);
+  }
+});
+
+/* ===================================================================
+   CLAPBOARD INTERACTION
+=================================================================== */
+const slateEl = document.getElementById("slate");
+document.getElementById("clapBtn").addEventListener("click", () => {
+  slateEl.classList.add("clapped");
+  setTimeout(() => slateEl.classList.remove("clapped"), 420);
+});
+
+/* ===================================================================
+   COUNTDOWN TO 11 JUL 2026, 09:00 IST
+=================================================================== */
+const TARGET = new Date("2026-07-11T09:00:00+05:30").getTime();
+const cd = {
+  d: document.getElementById("cd-d"),
+  h: document.getElementById("cd-h"),
+  m: document.getElementById("cd-m"),
+  s: document.getElementById("cd-s")
+};
+const countdownLabel = document.querySelector(".countdown__label");
+
+function tick() {
+  const now = Date.now();
+  const diff = TARGET - now;
+  if (diff <= 0) {
+    countdownLabel.textContent = "CAMERAS ARE ROLLING";
+    cd.d.textContent = cd.h.textContent = cd.m.textContent = cd.s.textContent = "00";
+    return;
+  }
+  const s = Math.floor(diff / 1000);
+  cd.d.textContent = String(Math.floor(s / 86400)).padStart(2, "0");
+  cd.h.textContent = String(Math.floor((s % 86400) / 3600)).padStart(2, "0");
+  cd.m.textContent = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  cd.s.textContent = String(s % 60).padStart(2, "0");
+}
+tick();
+setInterval(tick, 1000);
+
+/* ===================================================================
+   REGISTRATION ALERT: hide once the deadline has passed
+=================================================================== */
+const REG_DEADLINE = new Date("2026-07-02T23:59:59+05:30").getTime();
+if (Date.now() > REG_DEADLINE) {
+  const alertEl = document.getElementById("regAlert");
+  alertEl.innerHTML = "<span class=\"dot\"></span> Registration window has passed \u2014 check the official notice for any extension.";
+}
+
+</script>
+</body>
+</html>
